@@ -6,6 +6,15 @@ top of Game Center's Settings and at `GET /v1/version`.
 
 ## Unreleased
 
+- Seen in the lobby now includes signed-in people connected to the Hall. The Games page says when
+  nobody else is online.
+- The side pane remembers game chips across tabs, retries failed table opens on a later Hall poll,
+  and keeps waiting for an accepted incoming invite when another table opens. Leaving during an
+  open keeps the room closed, and the invite bell shows the reason when Open fails.
+- Invite cards keep their controls when other cards move or a new invite follows a quiet spell.
+  The Hall announces replacement offers while their buttons are paused. Pair cooldown checks use
+  an index on both players.
+
 - The side pane lets you pick which accepted games to search and opens your table when someone accepts.
   Replacement invitations pause their answer buttons for 1.5 seconds. After a decline the lobby waits
   at least three seconds before offering that pair another game. Match events appear in the shelf log.

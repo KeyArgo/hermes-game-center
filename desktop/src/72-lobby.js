@@ -761,7 +761,7 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
           held(`Ask ${row.name} to a game of ${lobbyTitle(chosen)}.`)) : null
       ]
     }, String(row.id))
-  }) : jsx('div', { style: muted, children: 'Nobody else is here right now.' })
+  }) : jsx('div', { style: muted, children: 'Nobody else is online.' })
 
   // The requests between you: the ones to answer, then the ones you are waiting on.
   // A match offer is neither - it has its own dialog and its own line.
@@ -799,7 +799,8 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
       'data-lobby-offer-line': '1', role: 'status', 'aria-live': 'polite',
       style: { fontSize: 11, color: text.tertiary, lineHeight: 1.45 },
       children: [
-        jsx('span', { children: `${lobbyOfferLine(offerOther.name, offer.game)} — Join or Not now on the dialog.` }),
+        jsx('span', { children: inviteHeld(offer.id) ? `New: ${lobbyTitle(offer.game)}`
+          : `${lobbyOfferLine(offerOther.name, offer.game)} — Join or Not now on the dialog.` }),
         jsx('span', { children: ' (Not sent to the model: Game Center shows this itself.)' })
       ]
     }) : null,

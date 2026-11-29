@@ -324,6 +324,7 @@ class Store:
         );
         CREATE INDEX IF NOT EXISTS play_requests_from ON play_requests (from_id, created);
         CREATE INDEX IF NOT EXISTS play_requests_to ON play_requests (to_id, state);
+        CREATE INDEX IF NOT EXISTS play_requests_pair ON play_requests (to_id, from_id, state);
         CREATE INDEX IF NOT EXISTS play_requests_due ON play_requests (state, expires);
         -- Find match: the games one account is actively looking for. It lasts until the person
         -- stops it or is seated, so it is kept here rather than in a socket.
@@ -1573,11 +1574,12 @@ class Store:
         ).fetchone() is not None
 
     def pair_declined_since(self, a: str, b: str, since: float) -> bool:
-        return self.db.execute(
-            "SELECT 1 FROM play_requests WHERE state = 'declined' AND COALESCE(declined_at, created) > ? "
-            "AND ((from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)) LIMIT 1",
-            (since, a, b, b, a),
-        ).fetchone() is not None
+        query = (
+            "SELECT 1 FROM play_requests WHERE to_id = ? AND from_id = ? AND state = 'declined' "
+            "AND COALESCE(declined_at, created) > ? LIMIT 1"
+        )
+        return any(self.db.execute(query, (to_id, from_id, since)).fetchone()
+                   for to_id, from_id in ((a, b), (b, a)))
 
     def declined_recently(self, from_id: str, to_id: str, game: str, since: float) -> bool:
         """Whether the recipient declined this sender and game after the cutoff."""

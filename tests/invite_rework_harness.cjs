@@ -885,6 +885,9 @@ check('replacementInvitePauses', async () => {
   assert.ok(findButton(title.draw(), 'Decline').props.disabled)
   assert.ok(findButton(pane.draw(), 'Decline').props.disabled)
   assert.ok(findButton(hall.draw(), 'Join').props.disabled)
+  const statusLine = nodes(hall.tree).find(node => node.props['data-lobby-offer-line'])
+  assert.match(words(statusLine), /New: Chess/)
+  assert.doesNotMatch(words(statusLine), /Join or Not now/)
   await findButton(hall.tree, 'Not now').props.onClick()
   await findButton(pane.tree, 'Accept').props.onClick()
   assert.equal(world.asked.filter(([route]) => route === '/online/hall/respond').length, 0)
@@ -922,6 +925,121 @@ check('seekerOpensAcceptedSeat', async () => {
   const reopened = env.mount(env.sandbox.WaitPane, () => ({ ctx: world.ctx }))
   await reopened.settle()
   assert.equal(world.asked.filter(([route]) => route === '/online/table/open').length, 1)
+})
+
+function sentSeat(world) {
+  world.hall.requests = [inviteFrom(world, { state: 'accepted', from: { id: 'me' }, to: { id: 'bea' } })]
+  world.hall.seated = { room_id: 'sent', game: 'chessboard', request_id: 'q1' }
+}
+
+check('retrySeatOnNextFeed', async () => {
+  const env = boot()
+  const world = makeWorld(env)
+  register(env, world)
+  sentSeat(world)
+  let attempts = 0
+  const rest = world.ctx.rest
+  world.ctx.rest = (route, options) => {
+    if (route === '/online/table/open' && ++attempts === 1) return Promise.resolve({ ok: false })
+    return rest(route, options)
+  }
+  const pane = env.mount(env.sandbox.WaitPane, () => ({ ctx: world.ctx }))
+  await env.sandbox.inviteBellRead(world.ctx)
+  await pane.settle()
+  await pane.settle()
+  assert.equal(attempts, 1)
+  await env.sandbox.inviteBellRead(world.ctx)
+  await pane.settle()
+  assert.equal(attempts, 2)
+  assert.equal(env.evaluate('ONLINE_ROOM.roomId'), 'sent')
+})
+
+check('sentSeatKeepsIncomingWait', async () => {
+  const env = boot()
+  const world = makeWorld(env)
+  register(env, world)
+  const pane = env.mount(env.sandbox.WaitPane, () => ({ ctx: world.ctx }))
+  world.hall.requests = [inviteFrom(world, { id: 'incoming' })]
+  await env.sandbox.inviteBellRead(world.ctx)
+  await pane.settle()
+  await findButton(pane.tree, 'Accept').props.onClick()
+  sentSeat(world)
+  await env.sandbox.inviteBellRead(world.ctx)
+  await pane.settle()
+  assert.equal(env.evaluate('ONLINE_ROOM.roomId'), 'sent')
+  world.hall.seated = { room_id: 'later', game: 'chessboard', request_id: 'incoming' }
+  await env.sandbox.inviteBellRead(world.ctx)
+  await pane.settle()
+  assert.equal(env.evaluate('ONLINE_ROOM.roomId'), 'later')
+})
+
+check('leaveDuringSharedOpen', async () => {
+  const env = boot()
+  let finish
+  const ctx = { rest: () => new Promise(resolve => { finish = resolve }) }
+  const seat = { room_id: 'left', game: 'chessboard', request_id: 'q1' }
+  const first = env.sandbox.openInviteSeat(ctx, seat)
+  const second = env.sandbox.openInviteSeat(ctx, seat)
+  env.sandbox.markHallLeft('left')
+  finish({ ok: true })
+  for (const result of await Promise.all([first, second])) {
+    assert.equal(result.text, 'You left that table.')
+    assert.equal(result.ok, false)
+  }
+  assert.equal(env.evaluate('ONLINE_ROOM.roomId'), '')
+})
+
+check('bellShowsOpenFailure', async () => {
+  const env = boot()
+  const world = makeWorld(env)
+  sentSeat(world)
+  const chrome = env.mount(env.sandbox.InviteBell, bellProps(world, 'statusbar'))
+  await env.sandbox.inviteBellRead(world.ctx)
+  await chrome.settle()
+  world.ctx.rest = async () => ({ ok: false, text: 'Room unavailable.' })
+  await findButton(chrome.tree, 'Open').props.onClick()
+  assert.match(words(chrome.draw()), /Room unavailable/)
+  world.ctx.rest = async () => {
+    env.sandbox.markHallLeft('sent')
+    return { ok: true }
+  }
+  await findButton(chrome.tree, 'Open').props.onClick()
+  assert.match(words(chrome.draw()), /You left that table/)
+  assert.deepEqual(env.navigated, [])
+})
+
+for (const scenario of ['inviteIndexShift', 'inviteAfterQuiet']) {
+  check(scenario, async () => {
+    const env = boot()
+    const world = makeWorld(env)
+    const feed = ids => env.sandbox.inviteBellFeed({
+      ...world.hall, requests: ids.map(id => inviteFrom(world, { id }))
+    })
+    feed(['A', 'B', 'C'])
+    if (scenario === 'inviteIndexShift') {
+      feed(['B', 'C'])
+      assert.equal(env.sandbox.inviteHeld('C'), false)
+    } else {
+      feed([])
+      await env.advance(10001)
+      feed(['D'])
+      assert.equal(env.sandbox.inviteHeld('D'), false)
+    }
+  })
+}
+
+check('searchChipsSurviveRemount', async () => {
+  const env = boot()
+  const world = makeWorld(env)
+  world.hall.prefs.games.chessboard = true
+  const mount = () => env.mount(env.sandbox.PanePeople, () => ({ ctx: world.ctx, bell: { snap: world.hall } }))
+  let people = mount()
+  const chip = () => nodes(people.draw()).find(node => node.props['data-search-game'] === 'chessboard')
+  chip().props.onClick()
+  assert.equal(chip().props['aria-pressed'], false)
+  people.unmount()
+  people = mount()
+  assert.equal(chip().props['aria-pressed'], false)
 })
 
 ;(async () => {

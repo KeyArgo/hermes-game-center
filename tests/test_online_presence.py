@@ -273,3 +273,38 @@ def test_leaving_and_disconnect_eviction_free_both_players_immediately(tmp_path)
         finally:
             await client.close()
     run(scenario())
+
+
+def test_connected_people_in_games_lobby(tmp_path):
+    async def scenario():
+        server, client = await started(tmp_path)
+        try:
+            ada, at = await sign_in(client, 'Ada')
+            bea, bt = await sign_in(client, 'Bea')
+            a, _ = await lobby(client, at)
+            b, hello = await lobby(client, bt)
+            assert ada['id'] in {row['id'] for row in hello['roster']}
+
+            async def humans(token):
+                response = await client.get('/api/lobby', headers={'Authorization': 'Bearer ' + token})
+                return (await response.json())['presence']['humans']
+
+            for token in (at, bt):
+                assert await humans(token) == [
+                    {'id': person['id'], 'name': person['name'], 'game': '', 'kind': 'human',
+                     'level': '', 'rating': None, 'provisional': False} for person in (ada, bea)]
+            await client.post('/api/queue', json={'game': 'connect4'}, headers={'Authorization': 'Bearer ' + bt})
+            queued = next(row for row in await humans(at) if row['id'] == bea['id'])
+            assert queued['game'] == 'connect4' and queued['rating'] is not None
+            server.store.save_invisible(bea['id'], True, server.clock())
+            assert [row['id'] for row in await humans(at)] == [ada['id']]
+            assert bea['id'] in {row['id'] for row in await humans(bt)}
+            server.store.save_invisible(bea['id'], False, server.clock())
+            server.store.db.execute('INSERT INTO blocks VALUES (?, ?, ?)', (ada['id'], bea['id'], 0))
+            for person, token in ((ada, at), (bea, bt)):
+                assert [row['id'] for row in await humans(token)] == [person['id']]
+            await a.close()
+            await b.close()
+        finally:
+            await client.close()
+    run(scenario())

@@ -108,26 +108,36 @@ function inviteBellPublish(patch) {
 const inviteSlots = new Map()
 const inviteHolds = new Map()
 let inviteViewer = ''
+let previousInbound = new Set()
 
 function trackInviteSlots(snap) {
   const viewer = String((snap.you || {}).id || '')
   if (!viewer) return
   if (viewer !== inviteViewer) {
+    previousInbound.clear()
     inviteSlots.clear()
     inviteHolds.clear()
     inviteViewer = viewer
   }
   const rows = Array.isArray(snap.requests) ? snap.requests : []
   const inbound = rows.filter(row => row && row.state === 'pending' && row.to && String(row.to.id) === viewer)
-  const track = (slot, row) => {
-    if (!row) return
-    const previous = inviteSlots.get(slot)
-    inviteSlots.set(slot, row.id)
-    if (previous && previous !== row.id) inviteHolds.set(row.id, Date.now() + 1500)
+  const occupied = new Map()
+  if (inbound.length) occupied.set('line', inbound[0])
+  const offer = inbound.find(row => row.offer)
+  if (offer) occupied.set('offer', offer)
+  inbound.filter(row => !row.offer).forEach((row, index) => occupied.set(index, row))
+
+  const now = Date.now()
+  for (const [slot, previous] of inviteSlots) {
+    if (!occupied.has(slot) && previous.emptySince == null) previous.emptySince = now
+    if (previous.emptySince != null && now - previous.emptySince > 10000) inviteSlots.delete(slot)
   }
-  track('line', inbound[0])
-  track('offer', inbound.find(row => row.offer))
-  inbound.filter(row => !row.offer).forEach((row, index) => track(index, row))
+  for (const [slot, row] of occupied) {
+    const previous = inviteSlots.get(slot)
+    if (previous && previous.id !== row.id && !previousInbound.has(row.id)) inviteHolds.set(row.id, now + 1500)
+    inviteSlots.set(slot, { id: row.id, emptySince: null })
+  }
+  previousInbound = new Set(inbound.map(row => row.id))
 }
 
 function inviteHeld(id) {
@@ -522,10 +532,18 @@ let openingInviteSeat = null
 async function openInviteSeat(ctx, seat) {
   const room = String(seat.room_id || '')
   if (HALL_LEFT.has(room)) return { ok: false, text: 'You left that table.' }
-  if (!seat.request_id) return openOnlineTable(ctx, room, seat.game)
+  const open = async () => {
+    const result = await openOnlineTable(ctx, room, seat.game)
+    if (HALL_LEFT.has(room)) {
+      if (ONLINE_ROOM.roomId === room) rememberOnlineRoom('')
+      return { ok: false, text: 'You left that table.' }
+    }
+    return result
+  }
+  if (!seat.request_id) return open()
   if (openingInviteSeat && openingInviteSeat.room === room) return openingInviteSeat.promise
   if (ONLINE_ROOM.roomId === room) return { ok: true }
-  const opening = { room, promise: openOnlineTable(ctx, room, seat.game) }
+  const opening = { room, promise: open() }
   openingInviteSeat = opening
   try {
     return await opening.promise
@@ -570,13 +588,20 @@ function InviteBell({ ctx, where = 'statusbar' }) {
     const open = async () => {
       const seat = inviteSeatOf(bell.snap, sent.id)
       if (!seat) return
+      setNote({ id: '', text: '' })
       const result = await openInviteSeat(ctx, seat)
-      if (!result || result.ok !== false) inviteBellOpen()
+      if (result && result.ok === false) setNote({ id: String(sent.id), text: result.text || 'That table would not open.' })
+      else inviteBellOpen()
     }
     const name = (sent.to || {}).name || 'Someone'
     return anchor(jsxs('span', { role: 'status', children: [
-      `${name} accepted ${lobbyTitle(sent.game)} · `, button('Open', open)
+      `${name} accepted ${lobbyTitle(sent.game)} · `, button('Open', open),
+      noteFor.id === String(sent.id) ? jsx('span', { children: ' ' + noteFor.text }) : null
     ] }))
+  }
+  if (!request && !bell.panes && inviteBellDraws(where) && noteFor.text
+      && noteFor.id === String(bell.snap && bell.snap.seated && bell.snap.seated.request_id)) {
+    return anchor(jsx('span', { role: 'status', children: noteFor.text }))
   }
   if (!drawing) return anchor(null)
   const held = inviteHeld(request.id)

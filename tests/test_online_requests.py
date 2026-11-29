@@ -687,3 +687,18 @@ def test_offer_pair_waits_three_seconds_after_decline(world):
         assert second["game"] != first["game"]
 
     run(scenario())
+
+
+def test_pair_decline_plan_bounds_both_players(world):
+    store, *_ = world
+    statements = []
+    store.db.set_trace_callback(statements.append)
+    try:
+        store.pair_declined_since('a', 'b', 0)
+    finally:
+        store.db.set_trace_callback(None)
+    assert statements
+    for query in statements:
+        plan = ' '.join(row[3] for row in store.db.execute('EXPLAIN QUERY PLAN ' + query))
+        assert 'play_requests_due' not in plan
+        assert 'to_id=?' in plan and 'from_id=?' in plan

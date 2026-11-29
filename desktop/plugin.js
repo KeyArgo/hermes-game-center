@@ -21075,12 +21075,13 @@ const PANE_CSS = `
 `
 
 // Matchmaking in the pane uses the registration poll's Hall snapshot.
+let paneExcludedGames = []
+
 function PanePeople({ ctx, bell, playHere }) {
   const [editing, setEditing] = useState(false)
   const [pending, setPending] = useState(false)
   const [note, setNote] = useState('')
   const [, redraw] = useState(0)
-  const [excluded, setExcluded] = useState([])
   const choices = useRef({})
   const sending = useRef(false)
   useEffect(() => {
@@ -21091,7 +21092,7 @@ function PanePeople({ ctx, bell, playHere }) {
   const prefs = snap.prefs || {}
   const you = snap.you || {}
   const games = LOBBY_GAME_IDS.filter(id => prefs.games && prefs.games[id])
-  const selected = games.filter(id => !excluded.includes(id))
+  const selected = games.filter(id => !paneExcludedGames.includes(id))
   const looking = you.looking || []
   const outgoing = (snap.requests || []).filter(row => row.from && row.from.id === you.id)
   const asking = outgoing.find(row => row.state === 'pending')
@@ -21160,7 +21161,11 @@ function PanePeople({ ctx, bell, playHere }) {
         type: 'button', 'data-search-game': id, 'aria-pressed': selected.includes(id), disabled: pending,
         style: { color: selected.includes(id) ? accent : text.secondary, background: fill,
           border: '1px solid ' + (selected.includes(id) ? accent : stroke), borderRadius: 6, padding: '3px 8px' },
-        onClick: () => setExcluded(prev => prev.includes(id) ? prev.filter(game => game !== id) : [...prev, id]),
+        onClick: () => {
+          paneExcludedGames = paneExcludedGames.includes(id)
+            ? paneExcludedGames.filter(game => game !== id) : [...paneExcludedGames, id]
+          redraw(count => count + 1)
+        },
         children: lobbyTitle(id)
       }, id))
     }) : null,
@@ -21502,6 +21507,7 @@ function WaitPane({ ctx }) {
         setOnlineRoom(String(match.room_id))
         setTab('game')
         setSettings(false)
+        return true
       }
     } finally {
       if (alive.current) setPlayingHere(false)
@@ -21509,16 +21515,19 @@ function WaitPane({ ctx }) {
   }, [ctx, playingHere])
 
   const openedSeat = useRef('')
+  const attemptedFeed = useRef(null)
   useEffect(() => {
     const sent = acceptedSentInvite(inviteBell.snap)
     const requestId = sent ? sent.id : waitingForSeat
     if (!requestId) return
     const seat = inviteSeatOf(inviteBell.snap, requestId)
-    if (seat && !playingHere && openedSeat.current !== seat.room_id) {
+    if (!seat || playingHere || openedSeat.current === seat.room_id || attemptedFeed.current === inviteBell.snap) return
+    attemptedFeed.current = inviteBell.snap
+    playHere(seat).then(opened => {
+      if (!opened || !alive.current) return
       openedSeat.current = seat.room_id
-      setWaitingForSeat('')
-      playHere(seat)
-    }
+      setWaitingForSeat(current => current === requestId ? '' : current)
+    })
   }, [waitingForSeat, inviteBell.snap, playingHere, playHere])
 
   const showLadderAsk = useCallback(async () => {
@@ -25035,7 +25044,7 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
           held(`Ask ${row.name} to a game of ${lobbyTitle(chosen)}.`)) : null
       ]
     }, String(row.id))
-  }) : jsx('div', { style: muted, children: 'Nobody else is here right now.' })
+  }) : jsx('div', { style: muted, children: 'Nobody else is online.' })
 
   // The requests between you: the ones to answer, then the ones you are waiting on.
   // A match offer is neither - it has its own dialog and its own line.
@@ -25073,7 +25082,8 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
       'data-lobby-offer-line': '1', role: 'status', 'aria-live': 'polite',
       style: { fontSize: 11, color: text.tertiary, lineHeight: 1.45 },
       children: [
-        jsx('span', { children: `${lobbyOfferLine(offerOther.name, offer.game)} — Join or Not now on the dialog.` }),
+        jsx('span', { children: inviteHeld(offer.id) ? `New: ${lobbyTitle(offer.game)}`
+          : `${lobbyOfferLine(offerOther.name, offer.game)} — Join or Not now on the dialog.` }),
         jsx('span', { children: ' (Not sent to the model: Game Center shows this itself.)' })
       ]
     }) : null,
@@ -26132,26 +26142,36 @@ function inviteBellPublish(patch) {
 const inviteSlots = new Map()
 const inviteHolds = new Map()
 let inviteViewer = ''
+let previousInbound = new Set()
 
 function trackInviteSlots(snap) {
   const viewer = String((snap.you || {}).id || '')
   if (!viewer) return
   if (viewer !== inviteViewer) {
+    previousInbound.clear()
     inviteSlots.clear()
     inviteHolds.clear()
     inviteViewer = viewer
   }
   const rows = Array.isArray(snap.requests) ? snap.requests : []
   const inbound = rows.filter(row => row && row.state === 'pending' && row.to && String(row.to.id) === viewer)
-  const track = (slot, row) => {
-    if (!row) return
-    const previous = inviteSlots.get(slot)
-    inviteSlots.set(slot, row.id)
-    if (previous && previous !== row.id) inviteHolds.set(row.id, Date.now() + 1500)
+  const occupied = new Map()
+  if (inbound.length) occupied.set('line', inbound[0])
+  const offer = inbound.find(row => row.offer)
+  if (offer) occupied.set('offer', offer)
+  inbound.filter(row => !row.offer).forEach((row, index) => occupied.set(index, row))
+
+  const now = Date.now()
+  for (const [slot, previous] of inviteSlots) {
+    if (!occupied.has(slot) && previous.emptySince == null) previous.emptySince = now
+    if (previous.emptySince != null && now - previous.emptySince > 10000) inviteSlots.delete(slot)
   }
-  track('line', inbound[0])
-  track('offer', inbound.find(row => row.offer))
-  inbound.filter(row => !row.offer).forEach((row, index) => track(index, row))
+  for (const [slot, row] of occupied) {
+    const previous = inviteSlots.get(slot)
+    if (previous && previous.id !== row.id && !previousInbound.has(row.id)) inviteHolds.set(row.id, now + 1500)
+    inviteSlots.set(slot, { id: row.id, emptySince: null })
+  }
+  previousInbound = new Set(inbound.map(row => row.id))
 }
 
 function inviteHeld(id) {
@@ -26546,10 +26566,18 @@ let openingInviteSeat = null
 async function openInviteSeat(ctx, seat) {
   const room = String(seat.room_id || '')
   if (HALL_LEFT.has(room)) return { ok: false, text: 'You left that table.' }
-  if (!seat.request_id) return openOnlineTable(ctx, room, seat.game)
+  const open = async () => {
+    const result = await openOnlineTable(ctx, room, seat.game)
+    if (HALL_LEFT.has(room)) {
+      if (ONLINE_ROOM.roomId === room) rememberOnlineRoom('')
+      return { ok: false, text: 'You left that table.' }
+    }
+    return result
+  }
+  if (!seat.request_id) return open()
   if (openingInviteSeat && openingInviteSeat.room === room) return openingInviteSeat.promise
   if (ONLINE_ROOM.roomId === room) return { ok: true }
-  const opening = { room, promise: openOnlineTable(ctx, room, seat.game) }
+  const opening = { room, promise: open() }
   openingInviteSeat = opening
   try {
     return await opening.promise
@@ -26594,13 +26622,20 @@ function InviteBell({ ctx, where = 'statusbar' }) {
     const open = async () => {
       const seat = inviteSeatOf(bell.snap, sent.id)
       if (!seat) return
+      setNote({ id: '', text: '' })
       const result = await openInviteSeat(ctx, seat)
-      if (!result || result.ok !== false) inviteBellOpen()
+      if (result && result.ok === false) setNote({ id: String(sent.id), text: result.text || 'That table would not open.' })
+      else inviteBellOpen()
     }
     const name = (sent.to || {}).name || 'Someone'
     return anchor(jsxs('span', { role: 'status', children: [
-      `${name} accepted ${lobbyTitle(sent.game)} · `, button('Open', open)
+      `${name} accepted ${lobbyTitle(sent.game)} · `, button('Open', open),
+      noteFor.id === String(sent.id) ? jsx('span', { children: ' ' + noteFor.text }) : null
     ] }))
+  }
+  if (!request && !bell.panes && inviteBellDraws(where) && noteFor.text
+      && noteFor.id === String(bell.snap && bell.snap.seated && bell.snap.seated.request_id)) {
+    return anchor(jsx('span', { role: 'status', children: noteFor.text }))
   }
   if (!drawing) return anchor(null)
   const held = inviteHeld(request.id)

@@ -605,9 +605,17 @@ class App:
                     presence[host_id] = {"id": host_id, "name": summary["host"], "game": room["game"],
                                          "kind": "bot" if host.get("bot") or host_id.startswith("bot:") else "human",
                                          "level": "", "rating": rating, "provisional": count < 10}
-            # Appearing offline is off this list too: a person who is not in the lobby is
-            # not in it here either, whether or not they are queued or sitting at a table.
-            for pid in self.store.invisible_ids(presence):
+            # Everyone connected to the lobby socket is here too, idle or not. Blocks either way and
+            # appearing offline still keep a person off the list (the viewer always sees themself).
+            for pid, player in self.presence.players.items():
+                if not player.get("bot"):
+                    presence.setdefault(pid, {"id": pid, "name": player["name"], "game": "", "kind": "human",
+                                              "level": "", "rating": None, "provisional": False})
+            blocked.update(row[0] for row in self.store.db.execute(
+                "SELECT player_id FROM blocks WHERE blocked_id = ?", (viewer["id"],)))
+            hidden = self.store.invisible_ids(presence)
+            hidden.discard(viewer["id"])
+            for pid in blocked | hidden:
                 presence.pop(pid, None)
         roster = {kind + "s": sorted((p for p in presence.values() if p["kind"] == kind),
                                        key=lambda p: (p["name"].casefold(), p["name"], p["id"]))[:40]

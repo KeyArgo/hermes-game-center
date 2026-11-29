@@ -40,12 +40,13 @@ const PANE_CSS = `
 `
 
 // Matchmaking in the pane uses the registration poll's Hall snapshot.
+let paneExcludedGames = []
+
 function PanePeople({ ctx, bell, playHere }) {
   const [editing, setEditing] = useState(false)
   const [pending, setPending] = useState(false)
   const [note, setNote] = useState('')
   const [, redraw] = useState(0)
-  const [excluded, setExcluded] = useState([])
   const choices = useRef({})
   const sending = useRef(false)
   useEffect(() => {
@@ -56,7 +57,7 @@ function PanePeople({ ctx, bell, playHere }) {
   const prefs = snap.prefs || {}
   const you = snap.you || {}
   const games = LOBBY_GAME_IDS.filter(id => prefs.games && prefs.games[id])
-  const selected = games.filter(id => !excluded.includes(id))
+  const selected = games.filter(id => !paneExcludedGames.includes(id))
   const looking = you.looking || []
   const outgoing = (snap.requests || []).filter(row => row.from && row.from.id === you.id)
   const asking = outgoing.find(row => row.state === 'pending')
@@ -125,7 +126,11 @@ function PanePeople({ ctx, bell, playHere }) {
         type: 'button', 'data-search-game': id, 'aria-pressed': selected.includes(id), disabled: pending,
         style: { color: selected.includes(id) ? accent : text.secondary, background: fill,
           border: '1px solid ' + (selected.includes(id) ? accent : stroke), borderRadius: 6, padding: '3px 8px' },
-        onClick: () => setExcluded(prev => prev.includes(id) ? prev.filter(game => game !== id) : [...prev, id]),
+        onClick: () => {
+          paneExcludedGames = paneExcludedGames.includes(id)
+            ? paneExcludedGames.filter(game => game !== id) : [...paneExcludedGames, id]
+          redraw(count => count + 1)
+        },
         children: lobbyTitle(id)
       }, id))
     }) : null,
@@ -467,6 +472,7 @@ function WaitPane({ ctx }) {
         setOnlineRoom(String(match.room_id))
         setTab('game')
         setSettings(false)
+        return true
       }
     } finally {
       if (alive.current) setPlayingHere(false)
@@ -474,16 +480,19 @@ function WaitPane({ ctx }) {
   }, [ctx, playingHere])
 
   const openedSeat = useRef('')
+  const attemptedFeed = useRef(null)
   useEffect(() => {
     const sent = acceptedSentInvite(inviteBell.snap)
     const requestId = sent ? sent.id : waitingForSeat
     if (!requestId) return
     const seat = inviteSeatOf(inviteBell.snap, requestId)
-    if (seat && !playingHere && openedSeat.current !== seat.room_id) {
+    if (!seat || playingHere || openedSeat.current === seat.room_id || attemptedFeed.current === inviteBell.snap) return
+    attemptedFeed.current = inviteBell.snap
+    playHere(seat).then(opened => {
+      if (!opened || !alive.current) return
       openedSeat.current = seat.room_id
-      setWaitingForSeat('')
-      playHere(seat)
-    }
+      setWaitingForSeat(current => current === requestId ? '' : current)
+    })
   }, [waitingForSeat, inviteBell.snap, playingHere, playHere])
 
   const showLadderAsk = useCallback(async () => {
