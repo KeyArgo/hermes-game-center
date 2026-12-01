@@ -7,7 +7,11 @@ on:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,6 +23,6 @@ jobs:
         run: python -m pytest tests -q -p no:cacheprovider
       - name: Run the UI harnesses against the built bundle
         run: |
-          python3 tools/build_plugin.py
+          python tools/build_plugin.py
           node tests/table_ui_harness.cjs
           node tests/jackpot_overlay_harness.cjs
