@@ -20,7 +20,7 @@ jobs:
       - name: Install the test dependencies
         run: python -m pip install -U pip pytest aiohttp fastapi pillow numpy
       - name: Run the suite
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: python -m pytest tests -q -p no:cacheprovider --continue-on-collection-errors
       - name: Run the UI harnesses against the built bundle
         run: |
           python tools/build_plugin.py
