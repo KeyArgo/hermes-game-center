@@ -1,6 +1,6 @@
 # Configuration
 
-_Applies to Game Center 1.0.0 · last revised 2026-11-29 (3bd95e64)_
+_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
 
 Every setting, environment variable and stored preference the code reads, with the default it uses.
 
@@ -47,8 +47,7 @@ The rest of `wallet.json` is bookkeeping: chips, points under `bonus`, token cou
 | `HERMES_GAMESHELF_LOBBY_KEY` | `shelf/online_source.py` | The online recovery key, through Hermes's credential route. Also the `lobby_key` config field's env name. |
 | `HERMES_GAMESHELF_BOT_KEY` | `shelf/online_source.py` | The key for this agent's ladder bot. Created once and reused; there is no rotation or deletion. |
 | `HERMES_GAMESHELF_STAFF_KEY` | `shelf/online_source.py` | A staff key for the lobby's moderation views, when the account has one. |
-| `HERMES_HOME` | `shelf/catalog.py`, `doctrine/profiles.py` | The Hermes home to scan. Wins outright over the default `~/.hermes`, so a test or a second install stays isolated. |
-| `HERMES_PROFILE` | `shelf/catalog.py` | Adds `<home>/profiles/<profile>/plugins` to the plugin scan. |
+| `HERMES_HOME` | Hermes (`hermes_constants.get_hermes_home()`) | Not read by the plugin. Hermes uses it, with the active profile, to answer where its home is; the plugin asks Hermes on every scan, so each profile in one gateway scans only its own `plugins` folder. |
 | `GAMESHELF_IGNORE_SHIP` | `shelf/catalog.py` | `1` ignores the ship gate when listing games (developer). |
 | `GAMESHELF_BOT_DETERMINISTIC` | `checkers/game.py`, `reversi/game.py` | `1` drops the bot's per-move clock and runs to the depth cap, for reproducible runs. Slower. |
 | `PLAYIT_HOST` | `shelf/directory.py` | A Playit hostname for vendor worlds; stored in `directory.json` when set. |

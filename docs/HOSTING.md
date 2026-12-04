@@ -1,5 +1,5 @@
 # HOSTING
-_Applies to Game Center 1.0.0 · last revised 2026-11-29 (3bd95e64)_
+_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
 
 How to run Game Center's online lobby on a server, and what you are taking on when you do.
 

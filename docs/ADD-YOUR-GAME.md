@@ -1,5 +1,5 @@
 # Add your game to the Game Center
-_Applies to Game Center 1.0.0 · last revised 2026-11-29 (3bd95e64)_
+_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
 
 Another plugin can put its game on the Game Center shelf by shipping a
 `game.json`. **Automatic means exactly this:** an installed, enabled plugin
@@ -73,7 +73,8 @@ my-plugin/
 ```
 
 `game.json` may sit beside `plugin.yaml`, or one level down. The Game Center
-reads it from `$HERMES_HOME/plugins/*` and from the folder the Game Center
+reads it from `<Hermes home>/plugins/*` (the active profile's home, as Hermes
+reports it) and from the folder the Game Center
 itself is installed in.
 
 ## The fields

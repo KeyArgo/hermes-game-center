@@ -1,6 +1,6 @@
 # Architecture
 
-_Applies to Game Center 1.0.0 · last revised 2026-11-29 (3bd95e64)_
+_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
 
 What the pieces are, how a move travels through them, and where the data lives.
 
@@ -48,7 +48,7 @@ The page never judges a move. The same `kit.py` referee answers a click, a typed
 
 ## Discovery
 
-`shelf/catalog.py` scans the folders that can hold a Hermes plugin: the active `HERMES_HOME` (or, with no variable set, whatever `hermes_constants.get_hermes_home()` answers — a profile and a container both differ from a plain `~/.hermes`) `plugins` folder, the active profile's plugins folder, and the folder beside this checkout. A plugin folder contributes its own `game.json` and one folder of games beside its `plugin.yaml`. Only installed, enabled plugins are offered. The running plugin's own copy wins when the same game is found twice, so a checkout plays its own code.
+`shelf/catalog.py` scans the folders that can hold a Hermes plugin: the `plugins` folder of the Hermes home that `hermes_constants.get_hermes_home()` answers, asked on every scan (it honours `HERMES_HOME` and the profile bound to the request, so each profile in one gateway sees only its own plugins), and the folder beside this checkout. The plugin never reads `HERMES_HOME` or `HERMES_PROFILE` itself. A plugin folder contributes its own `game.json` and one folder of games beside its `plugin.yaml`. Only installed, enabled plugins are offered. The running plugin's own copy wins when the same game is found twice, so a checkout plays its own code.
 
 `shelf/curated.json` is the reviewed Play list. A game that is not in it is Experimental, is never seated at a Play table, never enters a tournament and is never rated.
 
