@@ -48,13 +48,15 @@ def _own(catalog: Catalog, *game_ids: str) -> None:
         catalog.library.add(game_id)
 
 
-def test_plugin_roots_follow_hermes_home_and_the_active_profile(tmp_path: Path, monkeypatch) -> None:
+def test_plugin_roots_follow_the_active_hermes_home(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "user"))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_PROFILE", "dev")
     roots = [str(item) for item in plugin_roots()]
     assert roots[0] == str(tmp_path / "home" / "plugins"), "installed plugins are ranked first"
-    assert str(tmp_path / "home" / "profiles" / "dev" / "plugins") in roots
+    assert str(tmp_path / "home" / "profiles" / "dev" / "plugins") not in roots, (
+        "the profile comes from Hermes's resolver, not from HERMES_PROFILE"
+    )
     assert str(ROOT.parent) in roots, "the folder holding this plugin is still scanned"
     assert str(tmp_path / "user" / ".hermes" / "plugins") not in roots, (
         "an isolated HERMES_HOME does not scan the default home"

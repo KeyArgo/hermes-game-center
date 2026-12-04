@@ -12,7 +12,6 @@ Exits non-zero on any break, so a deploy cannot report success while the app run
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -21,13 +20,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 def installed() -> Path:
     """Where Hermes would install this plugin, as Hermes resolves its own home."""
-    raw = os.environ.get("HERMES_HOME", "").strip()
-    home = Path(raw).expanduser() if raw else None
-    if home is None:
-        from hermes_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
-        home = Path(get_hermes_home())
-    return home / "plugins" / "hermes-gameshelf"
+    return Path(get_hermes_home()) / "plugins" / "hermes-gameshelf"
 
 
 # Strings only a recent build carries. Update them when the work moves on.

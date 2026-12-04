@@ -530,19 +530,14 @@ def _external_problem(manifest: dict[str, Any], plugin_id: str) -> str:
 
 
 def _homes() -> list[Path]:
-    """The active Hermes home, as Hermes itself resolves it.
+    """The active Hermes home, as Hermes itself resolves it, asked on every call.
 
-    ``HERMES_HOME`` wins outright: when it names an isolated install or profile,
-    the default home belongs to a different environment and its plugins are not
-    loaded where this plugin runs. With no variable set, Hermes's own resolver
-    answers, because it knows the profile and the platform's default location. A
-    build without that module gets no guessed path back: discovery then finds only
-    the folders beside this plugin, and nothing is read from a home that may not
-    be the one in use.
+    Only ``get_hermes_home()`` knows the home: it honours ``HERMES_HOME`` and the
+    profile bound to the current request, so a gateway serving several profiles
+    gives each one its own folders. A build without that module gets no guessed
+    path back: discovery then finds only the folders beside this plugin, and
+    nothing is read from a home that may not be the one in use.
     """
-    raw = os.environ.get("HERMES_HOME", "").strip()
-    if raw:
-        return [Path(raw).expanduser()]
     try:
         from hermes_constants import get_hermes_home
 
@@ -580,18 +575,13 @@ def _plugin_priority(owner: Path) -> int:
 def plugin_roots() -> list[Path]:
     """Every folder that can hold an installed plugin.
 
-    The Hermes home's ``plugins`` folder and the active profile's come first, so
+    The active Hermes home's ``plugins`` folder comes first, so
     an installed plugin (which may be a symlink into a checkout) is ranked as an
     install. This plugin's own folder is scanned too: a symlinked install
     resolves to its real path, and scanning only that resolved neighbour folder
     would hide every other installed plugin.
     """
-    homes = _homes()
-    profile = os.environ.get("HERMES_PROFILE", "").strip()
-    if profile:
-        for home in list(homes):
-            homes.append(home / "profiles" / profile)
-    roots: list[Path] = [home / "plugins" for home in homes]
+    roots: list[Path] = [home / "plugins" for home in _homes()]
     roots.append(_OWN_ROOT.parent)
     unique: list[Path] = []
     seen: set[str] = set()

@@ -413,7 +413,42 @@ def test_the_catalog_asks_hermes_where_its_home_is(monkeypatch, tmp_path):
     assert catalog._homes() == []
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    assert catalog._homes() == [tmp_path]
+    assert catalog._homes() == [], "the raw variable is never read; only Hermes answers"
+
+
+def test_the_home_is_asked_for_on_every_call_and_the_profile_is_hermes_s_answer(monkeypatch, tmp_path):
+    """A gateway serving several profiles binds each one's home per request.
+
+    The raw ``HERMES_HOME`` names the launch profile, and ``HERMES_PROFILE`` would add its
+    folders to every profile, so discovery must follow ``get_hermes_home()`` alone, each call.
+    """
+    import types
+
+    from shelf import catalog
+
+    launch, alice, bob = tmp_path / "launch", tmp_path / "alice", tmp_path / "bob"
+    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("HERMES_PROFILE", "launch")
+    answer = {"home": alice}
+    monkeypatch.setitem(sys.modules, "hermes_constants",
+                        types.SimpleNamespace(get_hermes_home=lambda: answer["home"]))
+    assert catalog._homes() == [alice]
+    answer["home"] = bob
+    assert catalog._homes() == [bob]
+    roots = [str(root) for root in catalog.plugin_roots()]
+    assert roots[0] == str(bob / "plugins")
+    assert not any(str(launch) in root for root in roots), "the launch profile's folders leak in"
+    assert not any("profiles" in root for root in roots), "HERMES_PROFILE is not read"
+
+
+def test_no_shipped_code_reads_the_home_or_profile_from_the_environment():
+    """Only ``hermes_constants.get_hermes_home()`` knows the active profile's home."""
+    offenders: list[str] = []
+    for path in _python_files(developer_scripts=True):
+        for number, line in enumerate(_read(path).splitlines(), 1):
+            if "HERMES_PROFILE" in line or re.search(r"environ[^\n]*[\"']HERMES_HOME[\"']", line):
+                offenders.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()[:80]!r}")
+    assert not offenders, "use hermes_constants.get_hermes_home():\n" + "\n".join(offenders)
 
 
 # ------------------------------------------------------- 5. fail-soft pet seam, disclosed hosts

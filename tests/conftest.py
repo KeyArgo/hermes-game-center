@@ -29,6 +29,26 @@ for _extra in (_ROOT, _ROOT / "online"):
     if str(_extra) not in sys.path:
         sys.path.insert(0, str(_extra))
 
+# The plugin asks Hermes for its home (``hermes_constants.get_hermes_home()``) and never reads
+# the environment itself. Outside a Hermes install, stand in for that resolver with what it
+# answers when no profile is bound to the request: ``HERMES_HOME`` or the platform default.
+try:
+    import hermes_constants  # noqa: F401
+except ImportError:
+    import os
+    import types
+
+    def _get_hermes_home() -> Path:
+        raw = os.environ.get("HERMES_HOME", "").strip()
+        if raw:
+            return Path(raw).expanduser()
+        if sys.platform == "win32":
+            base = os.environ.get("LOCALAPPDATA", "").strip()
+            return (Path(base) if base else Path.home() / "AppData" / "Local") / "hermes"
+        return Path.home() / ".hermes"
+
+    sys.modules["hermes_constants"] = types.SimpleNamespace(get_hermes_home=_get_hermes_home)
+
 
 def pytest_addoption(parser):
     parser.addoption("--realmodel", action="store_true", default=False,
