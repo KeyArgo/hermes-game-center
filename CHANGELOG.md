@@ -4,7 +4,14 @@ Versions follow `VERSIONING-STANDARD.md`: `plugin.yaml` names the release target
 carries the real identity (version · commit · date · dirty) from `version_stamp.py`, surfaced at the
 top of Game Center's Settings and at `GET /v1/version`.
 
-## Unreleased
+## 1.0.1
+
+- Game discovery asks Hermes for its home on every scan (`hermes_constants.get_hermes_home()`) and no
+  longer reads `HERMES_HOME` or `HERMES_PROFILE` itself, so in a gateway serving several profiles each
+  profile finds only its own installed game plugins. The two developer scripts follow the same rule,
+  and guard tests fail if shipped code reads either variable again. (Catalog review, PR #154026.)
+
+## Changes between the 1.0.0 review and the 1.0.0 tag (`bd84046`)
 
 - Seen in the lobby now includes signed-in people connected to the Hall. The Games page says when
   nobody else is online.
