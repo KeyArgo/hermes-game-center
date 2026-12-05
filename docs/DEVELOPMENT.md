@@ -1,6 +1,6 @@
 # Development
 
-_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-04 (74334ed4)_
 
 Repo layout, how to build the Desktop bundle, how to run each suite, and what CI does.
 
@@ -85,7 +85,7 @@ The Chrome fit regression is not part of CI.
 Every document in `README.md`, `SECURITY.md` and `docs/` carries a stamp under its H1:
 
 ```text
-_Applies to Game Center 1.0.0 · last revised 2026-11-11 (commit)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-04 (commit)_
 ```
 
 `docs/doc-map.json` maps each document to the code it describes and to words it must contain. After reviewing a change, run:

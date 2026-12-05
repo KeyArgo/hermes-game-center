@@ -1,5 +1,5 @@
 name: hermes-gameshelf
-version: "1.0.0"
+version: "1.0.1"
 description: >
   Game Center for Hermes Agent. The curated games that ship with it are ready
   to play on the first run. A game another plugin brings has a place of its

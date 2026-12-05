@@ -1,6 +1,6 @@
 # Configuration
 
-_Applies to Game Center 1.0.0 · last revised 2026-12-04 (c2e6919d)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-04 (74334ed4)_
 
 Every setting, environment variable and stored preference the code reads, with the default it uses.
 

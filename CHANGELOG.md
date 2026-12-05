@@ -4,7 +4,7 @@ Versions follow `VERSIONING-STANDARD.md`: `plugin.yaml` names the release target
 carries the real identity (version · commit · date · dirty) from `version_stamp.py`, surfaced at the
 top of Game Center's Settings and at `GET /v1/version`.
 
-## 1.0.1
+## 1.0.1 — 2026-12-04
 
 - Game discovery asks Hermes for its home on every scan (`hermes_constants.get_hermes_home()`) and no
   longer reads `HERMES_HOME` or `HERMES_PROFILE` itself, so in a gateway serving several profiles each
