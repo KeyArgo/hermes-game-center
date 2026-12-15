@@ -358,6 +358,8 @@ Every licence and every deviation is recorded in [THIRD-PARTY-NOTICES.md](THIRD-
 
 <p align="center">Built by <a href="https://github.com/KeyArgo">KeyArgo</a> · InovinLabs</p>
 
+> ⭐ **Enjoying Game Center?** Star this repo on GitHub to help other Hermes Desktop users discover it in the Marketplace.
+
 ## More from the InovinLabs Hermes Suite
 
 All six plugins are live in the official Nous Hermes Plugin Catalog — local-first, privacy-first, zero telemetry. Browse the full hub at **[keyargo.github.io/hermes-suite](https://keyargo.github.io/hermes-suite/)**.
