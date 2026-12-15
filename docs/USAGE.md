@@ -1,6 +1,6 @@
 # Usage
 
-_Applies to Game Center 1.0.1 · last revised 2026-12-04 (74334ed4)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-15 (60c67c96)_
 
 A walkthrough of each user-facing feature, from the shelf to a finished game.
 
