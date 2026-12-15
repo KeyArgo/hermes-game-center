@@ -32,6 +32,13 @@ except ImportError:  # pragma: no cover - only a host with no FastAPI at all
 _HERE = Path(__file__).resolve().parent.parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
+# A backend that loaded another copy of this plugin (an older install, or the old
+# hermes-gameshelf folder) still holds that copy's ``shelf`` package; drop it so the
+# imports below come from this folder.
+for _name in [n for n in sys.modules if n == "shelf" or n.startswith("shelf.")]:
+    _file = getattr(sys.modules[_name], "__file__", None) or ""
+    if not Path(_file).resolve().is_relative_to(_HERE):
+        del sys.modules[_name]
 
 from shelf.catalog import Catalog, community_games, makers_shelf, plugin_roots  # noqa: E402
 from shelf.legacy_id import data_dir, legacy_entry  # noqa: E402

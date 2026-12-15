@@ -1,5 +1,5 @@
 # The Stock League — design and stub
-_Applies to Game Center 1.0.1 · last revised 2026-12-04 (74334ed4)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-15 (8cd17b60)_
 
 **State: design-only.** `GET /api/stock-league` answers `{"state": "design-only", …}` and the Lobby tab
 shows a greyed row badged *Labs · experiment · needs a server-side model*. There is no league to join yet,
