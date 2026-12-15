@@ -156,6 +156,10 @@ function PanePeople({ ctx, bell, playHere }) {
     seat ? button('Open table', () => playHere(seat), { disabled: pending }) : null,
     note ? jsx('div', { role: 'status', children: note }) : null,
     jsx('strong', { children: 'Here now' }),
+    jsx('div', { 'data-pane-you': '1', style: rowStyle, children: [
+      jsx('span', { style: { flex: 1, overflowWrap: 'anywhere' }, children: `${you.name || 'You'} (you)` }),
+      jsx('span', { children: 'online' })
+    ] }),
     people.length ? people.map(personRow) : 'Nobody else online.'
   ] })
 }

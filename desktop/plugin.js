@@ -21191,6 +21191,10 @@ function PanePeople({ ctx, bell, playHere }) {
     seat ? button('Open table', () => playHere(seat), { disabled: pending }) : null,
     note ? jsx('div', { role: 'status', children: note }) : null,
     jsx('strong', { children: 'Here now' }),
+    jsx('div', { 'data-pane-you': '1', style: rowStyle, children: [
+      jsx('span', { style: { flex: 1, overflowWrap: 'anywhere' }, children: `${you.name || 'You'} (you)` }),
+      jsx('span', { children: 'online' })
+    ] }),
     people.length ? people.map(personRow) : 'Nobody else online.'
   ] })
 }
@@ -24999,7 +25003,19 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
   const others = roster.filter(row => String(row.id) !== String(you.id))
   const anyMine = LOBBY_GAME_IDS.some(id => prefs.games && prefs.games[id])
   const myAccepted = (prefs.open || anyMine) ? LOBBY_GAME_IDS.filter(id => prefs.games && prefs.games[id]) : LOBBY_GAME_IDS
-  const rosterRows = others.length ? others.map(row => {
+  // You are always on the list, first, so an empty lobby still shows that you are in it and seen.
+  const mine = roster.find(row => String(row.id) === String(you.id)) || {}
+  const myStatus = String(mine.status || 'online')
+  const youRow = jsx('div', {
+    'data-hall-you': '1',
+    style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: text.secondary },
+    children: [
+      jsx('span', { 'aria-hidden': true, style: { width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: HALL_STATUS_DOT[myStatus] || text.tertiary } }),
+      jsx('span', { style: { flex: 1, minWidth: 0 }, children: `${mine.name || you.name || 'You'} (you)` }),
+      jsx('span', { 'data-hall-status': myStatus, style: muted, children: myStatus })
+    ]
+  }, 'you')
+  const otherRows = others.length ? others.map(row => {
     const status = String(row.status || '')
     const theirs = LOBBY_GAME_IDS.filter(id => Array.isArray(row.games) && row.games.includes(id))
     const shared = theirs.filter(id => myAccepted.includes(id))
@@ -25044,7 +25060,8 @@ function LobbyHall({ ctx, current, view, onPlayHere }) {
           held(`Ask ${row.name} to a game of ${lobbyTitle(chosen)}.`)) : null
       ]
     }, String(row.id))
-  }) : jsx('div', { style: muted, children: 'Nobody else is online.' })
+  }) : [jsx('div', { style: muted, children: 'Nobody else is online.' }, 'none')]
+  const rosterRows = [youRow, ...otherRows]
 
   // The requests between you: the ones to answer, then the ones you are waiting on.
   // A match offer is neither - it has its own dialog and its own line.

@@ -5446,6 +5446,7 @@ async function hallContract() {
   run = makeCtx(liveSnap({ roster: [{ id: 'me', name: 'Ada', status: 'online', games: ['connect4'] }] }))
   tree = await settle(props({ ctx: run.ctx }))
   assert.ok(words(tree).includes('Nobody else is online.'), 'an empty roster is named, not blank')
+  assert.ok(words(tree).includes('Ada (you)'), 'you are listed first even when nobody else is here')
 
   // 4. An inbound request is a card: Accept answers yes, Decline answers no.
   reset()

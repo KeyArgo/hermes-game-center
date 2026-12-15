@@ -550,6 +550,7 @@ check('panePeopleUsesHallEndToEnd', async () => {
   // Nobody here, nothing chosen.
   assert.match(text(), /Open to invites/, 'the Open to invites switch')
   assert.match(text(), /Nobody else online\./, 'and the empty list says so')
+  assert.match(text(), /\(you\)/, 'and you are listed yourself')
   assert.ok(findButton(tree, 'Find a match').props.disabled, 'cannot search with no games chosen')
   assert.ok(findButton(tree, 'Choose games'), 'it asks for games instead')
   // Edit: one picker, the Hall's prefs.
