@@ -4,7 +4,7 @@
 // whose file or stack does not name this plugin belongs to the host and is left
 // alone. While a surface is open, the heap is sampled every five minutes when the
 // browser offers performance.memory. Nothing here reads or styles the host's markup.
-const DIAG_OWN = /hermes-gameshelf/
+const DIAG_OWN = /hermes-game-center/
 const DIAG_HEAP_MS = 5 * 60 * 1000
 const DIAG_LINE = 200
 const diagWatch = { surfaces: 0, ctx: null, timer: null, onError: null, onReject: null }

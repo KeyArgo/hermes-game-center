@@ -17,6 +17,7 @@ try:
     from .shelf.who import NameBook, identify
     from .shelf.fresh import load_fresh
     from .shelf import diagnostics
+    from .shelf.legacy_id import data_dir
 except ImportError:
     from shelf.fresh import load_fresh
     from shelf.catalog import Catalog, plugin_roots
@@ -24,6 +25,7 @@ except ImportError:
     from shelf.setup import apply_choice
     from shelf.who import NameBook, identify
     from shelf import diagnostics
+    from shelf.legacy_id import data_dir
 
 
 def open_catalog(
@@ -39,8 +41,7 @@ def register(ctx: Any, *, data_root: Path | None = None, roots: list[Path] | Non
     def root() -> Path:
         if data_root is not None:
             return data_root
-        from plugins.plugin_storage import plugin_data_dir
-        return plugin_data_dir("hermes-gameshelf")
+        return data_dir()
 
     def settings() -> dict[str, Any]:
         # The person's choice in Game Center's Settings wins over the plugin config here
@@ -330,7 +331,7 @@ def _complete(ctx: Any, settings):
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ]
-        kwargs: dict[str, Any] = {"messages": messages, "max_tokens": budget, "purpose": "hermes-gameshelf"}
+        kwargs: dict[str, Any] = {"messages": messages, "max_tokens": budget, "purpose": "hermes-game-center"}
         if _MODEL_SLOT_REGISTERED:
             kwargs["task"] = MODEL_SLOT
         result = ctx.llm.complete(**kwargs)

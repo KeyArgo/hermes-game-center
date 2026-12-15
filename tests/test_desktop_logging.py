@@ -93,7 +93,7 @@ def test_the_bundle_watches_its_own_surfaces_only():
     assert "performance.memory" in part
     assert "usedJSHeapSize" in part
     assert "5 * 60 * 1000" in part, "the heap watch runs every five minutes"
-    assert "hermes-gameshelf" in part, "only errors from our own code are reported"
+    assert "hermes-game-center" in part, "only errors from our own code are reported"
     assert "'/log'" in part
     # Both surfaces open the watch, and the bundle carries it.
     assert bundle.count("diagSurfaceOpen(ctx)") >= 2

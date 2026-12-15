@@ -184,7 +184,7 @@ hermes plugins install KeyArgo/hermes-game-center --ref <full 40-character commi
 
 `--ref` takes the full 40-character commit SHA of the build you want; a short SHA is refused. Find it on the repository's commit page, https://github.com/KeyArgo/hermes-game-center/commits — open the commit you want and copy its full SHA in place of the placeholder. Without `--ref`, the install takes whatever the default branch points at, not a fixed build. To install another release, use that release's full 40-character commit SHA.
 
-That puts the plugin in `<Hermes home>/plugins/hermes-gameshelf/` — `~/.hermes/plugins/hermes-gameshelf/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugins\hermes-gameshelf\` on Windows (`%USERPROFILE%\AppData\Local\hermes\...` when `LOCALAPPDATA` is unset), or under `HERMES_HOME` when you set it — and copies the Games page into the Desktop app from the same package. Nothing else is needed — no watch, no server, no model. The eleven Play games run on this computer against the built-in player, and no network call happens unless you turn online play on or open the pet gallery in **Experimental**.
+That puts the plugin in `<Hermes home>/plugins/hermes-game-center/` — `~/.hermes/plugins/hermes-game-center/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugins\hermes-game-center\` on Windows (`%USERPROFILE%\AppData\Local\hermes\...` when `LOCALAPPDATA` is unset), or under `HERMES_HOME` when you set it — and copies the Games page into the Desktop app from the same package. Nothing else is needed — no watch, no server, no model. The eleven Play games run on this computer against the built-in player, and no network call happens unless you turn online play on or open the pet gallery in **Experimental**.
 
 **Requirements:** Hermes Agent 0.23.0 or later. The plugin is Python and JavaScript with no compiled binaries; the tests run on Python 3.13. Online play, if you turn it on, needs the network; everything else does not.
 
@@ -193,13 +193,13 @@ That puts the plugin in `<Hermes home>/plugins/hermes-gameshelf/` — `~/.hermes
 | No **Games** entry in the Desktop sidebar | Command palette (Ctrl+K), then **Reload desktop plugins** |
 | An AI seat, hint or `Improve` does nothing | Those run through your Hermes model — set one with `hermes model`, or Settings → Models → **Game Shelf opponent** |
 
-The plugin's manifest name is `hermes-gameshelf`; the repository is `hermes-game-center`. `enable`, `disable` and `remove` take the manifest name.
+The plugin's manifest name is `hermes-game-center`; the repository is `hermes-game-center`. `enable`, `disable` and `remove` take the manifest name.
 
 ### Upgrade, uninstall, and your data
 
 - **Upgrade:** install again with the same command, then reload desktop plugins. Your data folder, wallet and name stay where they are.
-- **Uninstall:** `hermes plugins remove hermes-gameshelf`. That removes the code, not your data folder. It also leaves the recovery key in Hermes's credential store (`HERMES_GAMESHELF_LOBBY_KEY`) and any `GameCenter-<name>.json` account file you chose to save in Downloads; delete those yourself if you want them gone.
-- **Where data lives:** one folder per game, plus `players.json`, `wallet.json`, `champions/`, `ratings.json`, `tournaments/`, `installed.json` and `online.json`, all under `<Hermes home>/plugin-data/hermes-gameshelf/` — `~/.hermes/plugin-data/hermes-gameshelf/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugin-data\hermes-gameshelf\` on Windows. The diagnostic log `game-center.log` is in the same folder. Delete that folder to remove everything Game Center remembers, including points and chips.
+- **Uninstall:** `hermes plugins remove hermes-game-center`. That removes the code, not your data folder. It also leaves the recovery key in Hermes's credential store (`HERMES_GAMESHELF_LOBBY_KEY`) and any `GameCenter-<name>.json` account file you chose to save in Downloads; delete those yourself if you want them gone.
+- **Where data lives:** one folder per game, plus `players.json`, `wallet.json`, `champions/`, `ratings.json`, `tournaments/`, `installed.json` and `online.json`, all under `<Hermes home>/plugin-data/hermes-game-center/` — `~/.hermes/plugin-data/hermes-game-center/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugin-data\hermes-game-center\` on Windows. The diagnostic log `game-center.log` is in the same folder. Delete that folder to remove everything Game Center remembers, including points and chips.
 
 ## Quick start
 
@@ -369,4 +369,4 @@ All six plugins are live in the official Nous Hermes Plugin Catalog — local-fi
 | **[Aura](https://keyargo.github.io/hermes-suite/aura.html)** | YouTube film pane & 140-preset MilkDrop / Butterchurn visualizer | `hermes plugins install aura` |
 | **[Music Studio](https://keyargo.github.io/hermes-suite/music-studio.html)** | AI music generator & songwriting studio (ACE-Step / MiniMax) | `hermes plugins install hermes-music-studio` |
 | **[Hail Hermes](https://keyargo.github.io/hermes-suite/hail-hermes.html)** | Push-to-talk voice assistant & Wear OS smartwatch companion | `hermes plugins install hail-hermes` |
-| **[Game Center](https://keyargo.github.io/hermes-suite/game-center.html)** | Refereed chess, go, checkers, blackjack & more inside Desktop | `hermes plugins install hermes-gameshelf` |
+| **[Game Center](https://keyargo.github.io/hermes-suite/game-center.html)** | Refereed chess, go, checkers, blackjack & more inside Desktop | `hermes plugins install hermes-game-center` |

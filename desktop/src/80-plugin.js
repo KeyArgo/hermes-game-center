@@ -1,6 +1,6 @@
 // ---- 80-plugin.js: what Hermes loads: the page, the pane, the palette and the badges
 export default {
-  id: 'hermes-gameshelf',
+  id: 'hermes-game-center',
   name: 'Game Center',
   register(ctx) {
     // The one Hall poll that carries invites (77-invite-bell.js). It runs for as long as the
@@ -60,7 +60,7 @@ export default {
         id: 'open',
         area: PALETTE_AREA,
         data: {
-          id: 'hermes-gameshelf.open',
+          id: 'hermes-game-center.open',
           label: 'Open Game Center',
           keywords: ['games', 'shelf', 'lobby', 'store', 'install'],
           run: () => host.navigate(ROUTE)
@@ -70,7 +70,7 @@ export default {
         id: 'wait',
         area: PALETTE_AREA,
         data: {
-          id: 'hermes-gameshelf.wait',
+          id: 'hermes-game-center.wait',
           label: 'Play while you code',
           keywords: ['game', 'pane', 'play', 'wait', 'code', 'agent', 'quick', 'side'],
           run: () => openWaitPane()

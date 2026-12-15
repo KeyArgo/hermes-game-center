@@ -1,4 +1,4 @@
-"""Game Center backend for the Hermes Desktop storefront. Mounted at /api/plugins/hermes-gameshelf/.
+"""Game Center backend for the Hermes Desktop storefront. Mounted at /api/plugins/hermes-game-center/.
 
 Every action is a /games line run as the person at this Desktop, the same as typing it.
 The page never applies a move or seats an AI on its own.
@@ -34,6 +34,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from shelf.catalog import Catalog, community_games, makers_shelf, plugin_roots  # noqa: E402
+from shelf.legacy_id import data_dir, legacy_entry  # noqa: E402
 from shelf.commands import run  # noqa: E402
 from shelf.lobby import snapshot  # noqa: E402
 from shelf.setup import MAX_ROWS, RATE_SECONDS, Setup, apply_choice, looking_now  # noqa: E402
@@ -74,7 +75,7 @@ _LINE = 300
 # Must stay in lock-step with MODEL_SLOT in __init__.py: both are the one
 # auxiliary slot the plugin registers so "Your agent" can pick its own model.
 MODEL_SLOT = "gameshelf_opponent"
-_PLUGIN_ID = "hermes-gameshelf"
+_PLUGIN_ID = "hermes-game-center"
 
 _CONFIG_NOTICE = (
     "Game Center could not read the Hermes config, so AI seats are off and only "
@@ -96,7 +97,7 @@ def _config() -> dict:
 
 
 def _settings(config: dict) -> dict[str, Any]:
-    entry = ((config.get("plugins") or {}).get("entries") or {}).get("hermes-gameshelf") or {}
+    entry = legacy_entry((config.get("plugins") or {}).get("entries") or {})
     chosen = (entry.get("settings") or {}).get("allow_ai", (entry.get("config") or {}).get("allow_ai", True))
     doom_wad = (entry.get("settings") or {}).get("doom_wad", (entry.get("config") or {}).get("doom_wad", ""))
     submit_url = (entry.get("settings") or {}).get("submit_url", (entry.get("config") or {}).get("submit_url", SUBMIT_URL))
@@ -156,9 +157,7 @@ def _enabled(config: dict):
 
 
 def _data_root() -> Path:
-    from plugins.plugin_storage import plugin_data_dir
-
-    return plugin_data_dir("hermes-gameshelf")
+    return data_dir()
 
 
 # Providers that run on this machine (or the person's own network). Anything else is a cloud
@@ -566,7 +565,7 @@ def _complete():
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ]
-        kwargs: dict[str, Any] = {"messages": messages, "max_tokens": budget, "purpose": "hermes-gameshelf"}
+        kwargs: dict[str, Any] = {"messages": messages, "max_tokens": budget, "purpose": "hermes-game-center"}
         try:
             result = llm.complete(task=MODEL_SLOT, **kwargs)
         except PermissionError:
@@ -1321,10 +1320,10 @@ def _champion_ask(config: dict, *, division: str):
     def complete(messages: list[dict[str, str]], **overrides):
         try:
             return llm.complete(task=MODEL_SLOT, messages=messages,
-                                max_tokens=80, purpose="hermes-gameshelf", **overrides)
+                                max_tokens=80, purpose="hermes-game-center", **overrides)
         except PermissionError:
             return llm.complete(messages=messages, max_tokens=80,
-                                purpose="hermes-gameshelf", **overrides)
+                                purpose="hermes-game-center", **overrides)
 
     def ask(entrant: dict, system: str, prompt: str) -> dict[str, Any]:
         messages = [{"role": "system", "content": system},
@@ -1334,7 +1333,7 @@ def _champion_ask(config: dict, *, division: str):
         if division == "open" and (brain.get("model") or brain.get("provider")):
             try:
                 result = llm.complete(task=MODEL_SLOT, messages=messages, max_tokens=80,
-                                      purpose="hermes-gameshelf",
+                                      purpose="hermes-game-center",
                                       model=brain.get("model") or None,
                                       provider=brain.get("provider") or None)
             except PermissionError:

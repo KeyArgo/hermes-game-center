@@ -12,7 +12,7 @@
 // server, and the pane remembers which game it was, so leaving and coming back
 // resumes it.
 const SDK_HOST = typeof host === 'undefined' ? null : host
-const PANE_ID = 'hermes-gameshelf:pane'
+const PANE_ID = 'hermes-game-center:pane'
 const PANE_GAME_KEY = 'pane-game'
 const PANE_ALERTS_KEY = 'pane-alerts'
 // The width the owner settled on by dragging (2026-11-18: "default where it is now"), so the pane

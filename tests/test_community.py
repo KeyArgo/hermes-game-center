@@ -146,7 +146,7 @@ def _api(tmp_path: Path, monkeypatch):
     api = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(api)
     monkeypatch.setattr(api, "_data_root", lambda: tmp_path / "data")
-    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-gameshelf"]}})
+    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-game-center"]}})
     return api
 
 

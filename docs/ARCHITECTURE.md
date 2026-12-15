@@ -54,7 +54,7 @@ The page never judges a move. The same `kit.py` referee answers a click, a typed
 
 ## Where data lives
 
-`__init__.py` asks Hermes for the plugin data directory (`plugins.plugin_storage.plugin_data_dir("hermes-gameshelf")`). That is `<Hermes home>/plugin-data/hermes-gameshelf/` — `~/.hermes/plugin-data/hermes-gameshelf/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugin-data\hermes-gameshelf\` on Windows (`%USERPROFILE%\AppData\Local\hermes\...` when `LOCALAPPDATA` is unset); a profile or `HERMES_HOME` changes the home. Under that folder:
+`__init__.py` asks Hermes for the plugin data directory (`plugins.plugin_storage.plugin_data_dir("hermes-game-center")`). That is `<Hermes home>/plugin-data/hermes-game-center/` — `~/.hermes/plugin-data/hermes-game-center/` on Linux and macOS, `%LOCALAPPDATA%\hermes\plugin-data\hermes-game-center\` on Windows (`%USERPROFILE%\AppData\Local\hermes\...` when `LOCALAPPDATA` is unset); a profile or `HERMES_HOME` changes the home. Under that folder:
 
 | Path | What it holds |
 |---|---|

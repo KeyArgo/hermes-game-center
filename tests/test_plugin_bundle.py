@@ -80,7 +80,7 @@ def test_the_bundle_still_lands_a_plugin_object_and_the_shared_drawing():
     # The UI harness and the website both strip these lines, so their shape matters.
     assert re.search(r"^export default \{$", source, re.MULTILINE), "the plugin object is one export default"
     assert re.search(r"^export \{ BoardSvg, coverArt, startingPicture, tableAccess \}$", source, re.MULTILINE)
-    assert "id: 'hermes-gameshelf'," in source
+    assert "id: 'hermes-game-center'," in source
 
 
 def test_the_bundle_says_it_is_built_so_nobody_edits_it_by_hand():

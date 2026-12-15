@@ -1156,7 +1156,7 @@ function smSfxOr(name, options, fallback) {
 // whose file or stack does not name this plugin belongs to the host and is left
 // alone. While a surface is open, the heap is sampled every five minutes when the
 // browser offers performance.memory. Nothing here reads or styles the host's markup.
-const DIAG_OWN = /hermes-gameshelf/
+const DIAG_OWN = /hermes-game-center/
 const DIAG_HEAP_MS = 5 * 60 * 1000
 const DIAG_LINE = 200
 const diagWatch = { surfaces: 0, ctx: null, timer: null, onError: null, onReject: null }
@@ -19632,7 +19632,7 @@ function AlertLine({ alerts, onJoin, onDismiss }) {
 // server, and the pane remembers which game it was, so leaving and coming back
 // resumes it.
 const SDK_HOST = typeof host === 'undefined' ? null : host
-const PANE_ID = 'hermes-gameshelf:pane'
+const PANE_ID = 'hermes-game-center:pane'
 const PANE_GAME_KEY = 'pane-game'
 const PANE_ALERTS_KEY = 'pane-alerts'
 // The width the owner settled on by dragging (2026-11-18: "default where it is now"), so the pane
@@ -23639,7 +23639,7 @@ function GameCenterPage({ ctx, onArea }) {
     } catch (failure) {
       const detail = failure && (failure.message || failure.status || failure.error)
       setError(
-        'Game Center is waiting on the Hermes gateway. hermes-gameshelf is already enabled. Stay on this page — it retries every few seconds. If this lasts more than a minute, command palette → Reload desktop plugins.'
+        'Game Center is waiting on the Hermes gateway. hermes-game-center is already enabled. Stay on this page — it retries every few seconds. If this lasts more than a minute, command palette → Reload desktop plugins.'
         + (detail ? ` (${String(detail).slice(0, 120)})` : '')
       )
       return { ok: false, text: detail ? String(detail) : 'Could not refresh the table.' }
@@ -27191,7 +27191,7 @@ function GamesVersionChip({ ctx, style }) {
 
 // ---- 80-plugin.js: what Hermes loads: the page, the pane, the palette and the badges
 export default {
-  id: 'hermes-gameshelf',
+  id: 'hermes-game-center',
   name: 'Game Center',
   register(ctx) {
     // The one Hall poll that carries invites (77-invite-bell.js). It runs for as long as the
@@ -27251,7 +27251,7 @@ export default {
         id: 'open',
         area: PALETTE_AREA,
         data: {
-          id: 'hermes-gameshelf.open',
+          id: 'hermes-game-center.open',
           label: 'Open Game Center',
           keywords: ['games', 'shelf', 'lobby', 'store', 'install'],
           run: () => host.navigate(ROUTE)
@@ -27261,7 +27261,7 @@ export default {
         id: 'wait',
         area: PALETTE_AREA,
         data: {
-          id: 'hermes-gameshelf.wait',
+          id: 'hermes-game-center.wait',
           label: 'Play while you code',
           keywords: ['game', 'pane', 'play', 'wait', 'code', 'agent', 'quick', 'side'],
           run: () => openWaitPane()

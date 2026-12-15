@@ -2308,7 +2308,7 @@ async function paneContract() {
   assert.equal(paneEntry.data.defaultCollapsed, true, 'it does not reshape a layout unasked')
   assert.equal(paneEntry.data.hideOnly, true, 'and closing it cannot disable the plugin')
   assert.ok(entries.find(item => item.area === 'palette' && item.data.label === 'Play while you code'), 'the palette can open it')
-  assert.ok(entries.find(item => item.area === 'palette' && item.data.id === 'hermes-gameshelf.wait'), 'the palette command keeps its own id')
+  assert.ok(entries.find(item => item.area === 'palette' && item.data.id === 'hermes-game-center.wait'), 'the palette command keeps its own id')
   assert.equal(typeof entries.find(item => item.id === 'status').render, 'function')
 
   // The version: one reusable chip, and it is drawn at the top of Settings —
@@ -3983,7 +3983,7 @@ async function diagnosticsContract() {
   const cleanup = evaluate('diagSurfaceOpen(diagCtx)')
   assert.equal(typeof cleanup, 'function', 'a surface returns its cleanup')
   fakeWindow.dispatchEvent(new FakeEvent('error', {
-    message: 'TypeError: own crash', filename: 'https://host/plugins/hermes-gameshelf/desktop/plugin.js', lineno: 12
+    message: 'TypeError: own crash', filename: 'https://host/plugins/hermes-game-center/desktop/plugin.js', lineno: 12
   }))
   fakeWindow.dispatchEvent(new FakeEvent('error', {
     message: 'host crash', filename: 'https://host/app/main.js', lineno: 3
@@ -3995,7 +3995,7 @@ async function diagnosticsContract() {
   assert.ok(calls[0].options.body.message.includes('own crash'), 'the line carries the message')
   assert.ok(calls[0].options.body.message.length <= 260, 'and stays short')
   fakeWindow.dispatchEvent(new FakeEvent('unhandledrejection', {
-    reason: { message: 'own rejection', stack: 'at hermes-gameshelf/desktop/plugin.js:1:1' }
+    reason: { message: 'own rejection', stack: 'at hermes-game-center/desktop/plugin.js:1:1' }
   }))
   fakeWindow.dispatchEvent(new FakeEvent('unhandledrejection', {
     reason: { message: 'host rejection', stack: 'at app/main.js:1:1' }
@@ -4005,7 +4005,7 @@ async function diagnosticsContract() {
   cleanup()
   assert.equal(evaluate('diagWatch.surfaces'), 0)
   fakeWindow.dispatchEvent(new FakeEvent('error', {
-    message: 'late', filename: 'hermes-gameshelf/plugin.js', lineno: 1
+    message: 'late', filename: 'hermes-game-center/plugin.js', lineno: 1
   }))
   assert.equal(calls.length, 2, 'no listener outlives the last surface')
   delete sandbox.diagCtx

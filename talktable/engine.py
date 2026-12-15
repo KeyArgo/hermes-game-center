@@ -1161,7 +1161,7 @@ class Table:
     def share(self, state: dict) -> dict:
         return {
             "schema": SCHEMA,
-            "plugin": "hermes-gameshelf",
+            "plugin": "hermes-game-center",
             "game": self.id,
             "title": self.game.TITLE,
             "seed": state.get("seed"),

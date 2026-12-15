@@ -22,7 +22,7 @@ def installed() -> Path:
     """Where Hermes would install this plugin, as Hermes resolves its own home."""
     from hermes_constants import get_hermes_home
 
-    return Path(get_hermes_home()) / "plugins" / "hermes-gameshelf"
+    return Path(get_hermes_home()) / "plugins" / "hermes-game-center"
 
 
 # Strings only a recent build carries. Update them when the work moves on.

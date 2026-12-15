@@ -25,7 +25,7 @@ from shelf.setup import MAX_ROWS, RATE_SECONDS, Setup, looking_now  # noqa: E402
 from shelf.who import NameBook, Player, identify, name_problem, suggest_name  # noqa: E402
 
 _CONFIG = {
-    "plugins": {"entries": {"hermes-gameshelf": {"settings": {"allow_ai": True}}}},
+    "plugins": {"entries": {"hermes-game-center": {"settings": {"allow_ai": True}}}},
 }
 
 

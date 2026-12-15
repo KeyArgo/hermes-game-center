@@ -58,10 +58,10 @@ Real failure modes the code handles or the README already names, and what to do 
 ## The diagnostic log
 
 Game Center keeps its own log, `game-center.log`, in the plugin's data folder — the same folder
-its state lives in, never the install folder. That folder is `<Hermes home>/plugin-data/hermes-gameshelf/`:
-`~/.hermes/plugin-data/hermes-gameshelf/game-center.log` on Linux and macOS, and
-`%LOCALAPPDATA%\hermes\plugin-data\hermes-gameshelf\game-center.log` on Windows
-(`%USERPROFILE%\AppData\Local\hermes\plugin-data\hermes-gameshelf\` when `LOCALAPPDATA` is unset).
+its state lives in, never the install folder. That folder is `<Hermes home>/plugin-data/hermes-game-center/`:
+`~/.hermes/plugin-data/hermes-game-center/game-center.log` on Linux and macOS, and
+`%LOCALAPPDATA%\hermes\plugin-data\hermes-game-center\game-center.log` on Windows
+(`%USERPROFILE%\AppData\Local\hermes\plugin-data\hermes-game-center\` when `LOCALAPPDATA` is unset).
 A profile or `HERMES_HOME` changes `<Hermes home>`, so the exact path is whatever Hermes reports as its
 home. It rotates at 1 MB and keeps three older files (`game-center.log.1` … `.3`). Keys and tokens —
 tracebacks included — are replaced with `***` as the line is written. Names, lobby addresses and local

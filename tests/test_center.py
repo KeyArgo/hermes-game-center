@@ -124,7 +124,7 @@ def test_loads_the_way_hermes_loads_a_plugin(tmp_path: Path) -> None:
             return {"allow_ai": True}.get(key, default)
 
         def has_plugin(self, plugin_id: str) -> bool:
-            return plugin_id in {"hermes-gameshelf", "classic-games"}
+            return plugin_id in {"hermes-game-center", "classic-games"}
 
         def register_command(self, name, handler, description="", **_kwargs):
             self.commands[name] = handler
@@ -237,7 +237,7 @@ def test_desktop_backend_runs_lines_as_the_person_at_the_desktop(tmp_path: Path,
     api = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(api)
     monkeypatch.setattr(api, "_data_root", lambda: tmp_path / "data")
-    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-gameshelf", "classic-games"]}})
+    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-game-center", "classic-games"]}})
     view = api.view()
     ids = [game["id"] for game in view["games"]]
     # Every game that ships with Game Center is already in the library; only games from
@@ -270,7 +270,7 @@ def test_desktop_backend_runs_lines_as_the_person_at_the_desktop(tmp_path: Path,
 
 
 def test_shelf_ships_default_games_and_names_the_ones_you_can_install(tmp_path: Path) -> None:
-    catalog = Catalog([ROOT], tmp_path / "data", {"allow_ai": True}, enabled=lambda name: name == "hermes-gameshelf")
+    catalog = Catalog([ROOT], tmp_path / "data", {"allow_ai": True}, enabled=lambda name: name == "hermes-game-center")
     listed = catalog.list_text()
     # Shipped games are in the library on the first run: no Get step, they just play.
     assert "Library is empty" not in listed
@@ -350,7 +350,7 @@ def test_board_picture_is_a_clickable_2d_grid(tmp_path: Path, monkeypatch) -> No
     api = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(api)
     monkeypatch.setattr(api, "_data_root", lambda: tmp_path / "data")
-    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-gameshelf", "classic-games"]}})
+    monkeypatch.setattr(api, "_config", lambda: {"plugins": {"enabled": ["hermes-game-center", "classic-games"]}})
     preview = api.board("connect4")
     assert preview["picture"]["view"] == "connect4"
     assert preview["picture"]["preview"] is True
