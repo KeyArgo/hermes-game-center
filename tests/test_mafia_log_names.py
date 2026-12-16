@@ -62,18 +62,24 @@ def assert_no_engine_numbers(logs, names, game_id):
 
 
 def test_a_mafia_log_names_the_seats(tmp_path):
-    done, logs = play_bots(tmp_path, "mafia", 6, 11)
-    assert done["status"] == "done"
-    names = seat_names(done)
-    assert_no_engine_numbers(logs, names, "mafia")
-    for row in logs:
-        text = str(row.get("text") or "")
-        if "was killed during the night" in text or "was eliminated by vote" in text:
-            assert any(name in text for name in names), text
-    assert any("was killed during the night" in str(row.get("text") or "") for row in logs), \
-        "the round never logged a night kill"
-    assert any("was eliminated by vote" in str(row.get("text") or "") for row in logs), \
-        "the round never logged a vote"
+    # Bot seats draw from a fresh table id, so one round can end without a night kill
+    # (the doctor saved the target) or without a vote; play rounds until both happen.
+    seen_kill = seen_vote = False
+    for round_no in range(10):
+        done, logs = play_bots(tmp_path / str(round_no), "mafia", 6, 11 + round_no)
+        assert done["status"] == "done"
+        names = seat_names(done)
+        assert_no_engine_numbers(logs, names, "mafia")
+        for row in logs:
+            text = str(row.get("text") or "")
+            if "was killed during the night" in text or "was eliminated by vote" in text:
+                assert any(name in text for name in names), text
+            seen_kill = seen_kill or "was killed during the night" in text
+            seen_vote = seen_vote or "was eliminated by vote" in text
+        if seen_kill and seen_vote:
+            break
+    assert seen_kill, "no round logged a night kill"
+    assert seen_vote, "no round logged a vote"
 
 
 def test_a_liars_dice_log_names_the_seats(tmp_path):
