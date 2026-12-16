@@ -18,6 +18,6 @@ def test_the_readme_has_no_hand_written_test_count() -> None:
     assert not re.search(r"badge/tests-\d+", README), "a typed test count goes stale; the CI badge is the live one"
 
 
-def test_the_ci_badge_follows_the_release_branch() -> None:
+def test_the_ci_badge_follows_main() -> None:
     badge = re.search(r"tests\.yml/badge\.svg\?branch=([^\"&]+)", README)
-    assert badge and badge.group(1) == "release/1.0.0", badge
+    assert badge and badge.group(1) == "main", badge
