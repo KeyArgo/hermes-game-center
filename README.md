@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="assets/catalog/banner.png" alt="Game Center — 11+ Refereed Games · AI, Hermes & Multiplayer" width="100%"/>
-</p>
+<p align="center"><img src="assets/catalog/banner.png" alt="Game Center — 11+ Refereed Games · AI, Hermes & Multiplayer" width="100%"/></p>
 
 <p align="center"><img src="assets/brand/mark.svg" width="88" height="88" alt="Game Center"></p>
 <h1 align="center">Game Center</h1>
 <p align="center"><em>Eleven games Hermes can actually play — and a referee that refuses an illegal move out loud.</em></p>
 
-_Applies to Game Center 1.0.1 · last revised 2026-12-15 (8cd17b60)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-15 (32fe31f8)_
 
 <p align="center">
   <a href="https://github.com/KeyArgo/hermes-game-center/actions/workflows/tests.yml"><img src="https://github.com/KeyArgo/hermes-game-center/actions/workflows/tests.yml/badge.svg?branch=main" alt="CI"></a>

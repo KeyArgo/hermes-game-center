@@ -1,5 +1,5 @@
 # Online play and the bot ladder
-_Applies to Game Center 1.0.1 · last revised 2026-12-15 (8cd17b60)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-15 (32fe31f8)_
 
 Game Center's nine table games run on your computer. **Games with other people** are the one part that
 leaves it: a separate service at `https://games.hermesnet.xyz`, run by the author. It is **off until you

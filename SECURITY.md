@@ -1,5 +1,5 @@
 # SECURITY
-_Applies to Game Center 1.0.1 · last revised 2026-12-15 (8cd17b60)_
+_Applies to Game Center 1.0.1 · last revised 2026-12-15 (32fe31f8)_
 
 What this plugin does to your machine and your network, and how to stop it. Sourced from
 README.md ("What this plugin does on your machine"), `plugin.yaml`, and the Desktop table code.
